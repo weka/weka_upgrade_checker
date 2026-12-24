@@ -22,6 +22,15 @@ curl -LO https://github.com/weka/tools/raw/master/weka_upgrade_checker/weka_upgr
 python3.8 ./weka_upgrade_checker.py
 ```
 
+## Install
+
+On Python 3.15 the checker also installs as a package, from the wheel attached to a [release](https://github.com/weka/weka_upgrade_checker/releases). It is also the `wekatools upgrade-checker` command.
+
+```bash
+pip install https://github.com/weka/weka_upgrade_checker/releases/download/v<version>/weka_upgrade_checker-<version>-py3-none-any.whl
+weka_upgrade_checker --help
+```
+
 ## Exit code
 
 The checker exits 1 when any check failed and 0 when there are only warnings, so a runbook or automation can gate on it. A failed prerequisite (not logged in, no SSH, invalid target version) also exits 1.
