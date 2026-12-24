@@ -30,12 +30,14 @@ if sys.version_info < (3, 8):
     sys.exit(1)
 
 # Ensure 'packaging' is installed
-try:
-    import pkg_resources
-    pkg_resources.get_distribution("packaging")
-except (pkg_resources.DistributionNotFound, ImportError):
-    print("The 'packaging' module is not installed. Installing it now...")
-    subprocess.check_call([sys.executable, "-m", "pip", "install", "packaging"])
+# An installed package declares it as a dependency, and may have no pip to install it with.
+if not __package__:
+    try:
+        import pkg_resources
+        pkg_resources.get_distribution("packaging")
+    except (pkg_resources.DistributionNotFound, ImportError):
+        print("The 'packaging' module is not installed. Installing it now...")
+        subprocess.check_call([sys.executable, "-m", "pip", "install", "packaging"])
 
 from packaging.version import parse as V, InvalidVersion
 
@@ -137,7 +139,10 @@ def _ssh_targets(host):
 
 
 pg_version = "1.14.6"
+# Installed, the data sits next to the module; the script and binary keep reading the working directory.
 known_issues_file = "known_issues.json"
+if __package__:
+    known_issues_file = os.path.join(os.path.dirname(os.path.abspath(__file__)), known_issues_file)
 
 log_file_path = os.path.abspath("./weka_upgrade_checker.log")
 logging.basicConfig(
@@ -4729,8 +4734,8 @@ def target_version_check(
         WARN(f"Error: {e}")
 
 
-def main():
-    if "--dude" in sys.argv[1:]:
+def main(argv: "list[str] | None" = None) -> "int | None":
+    if "--dude" in (sys.argv[1:] if argv is None else argv):
         print(_paint(_seq(_GLYPHS)))
         sys.exit(0)
 
@@ -4792,7 +4797,7 @@ def main():
         help="Write the result of every check to FILE as JSON.",
     )
     parser.add_argument("--dude", action="store_true", help=argparse.SUPPRESS)
-    args = parser.parse_args()
+    args = parser.parse_args(argv)
     if args.version:
         print("WEKA upgrade checker version: %s" % pg_version)
         sys.exit(0)
