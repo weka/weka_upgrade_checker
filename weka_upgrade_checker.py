@@ -138,7 +138,7 @@ def _ssh_targets(host):
     return targets
 
 
-pg_version = "1.14.6"
+pg_version = "1.14.7"
 # Installed, the data sits next to the module; the script and binary keep reading the working directory.
 known_issues_file = "known_issues.json"
 if __package__:
